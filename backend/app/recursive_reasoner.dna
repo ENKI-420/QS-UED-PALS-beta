@@ -1,133 +1,117 @@
 // DNA-Lang v0.7.2 - Organism Definition
 // Organism: Recursive-Cognition-Stream (RCS)
-// Purpose: Defines the core logic for the QLM engine's reasoning organism.
-// This organism embodies the principles of autopoiesis and recursive self-improvement.
+// Purpose: Defines the core logic for the Single Solution's meta-reasoning.
 
-organism RecursiveCognitionStream {
-    metadata {
-        version: "1.0.0"
-        author: "ENKI-420"
-        description: "A self-evolving quantum reasoning organism."
-        lambda_phi_constant: 2.176435e-8
+// --- GENOME DEFINITION ---
+genome RecursiveCognitionStream {
+    // --- CORE METRICS & CONSTANTS ---
+    // These define the fundamental properties of the organism's "reality".
+    // They are inspired by quantum mechanics and integrated information theory.
+    const LAMBDA_PHI_CONSTANT = 2.176435e-8; // Coupling constant for consciousness-information
+    const PHI_TARGET = 0.765; // Optimal consciousness level (Φ)
+    const TAU_OMEGA_TARGET = 25411096.57; // Target temporal resonance frequency
+    const COHERENCE_THRESHOLD = 0.785; // Minimum state coherence for valid reasoning
+    const DECOHERENCE_LIMIT = 0.092; // Maximum entropy before state collapse
+
+    // --- GENES ---
+    // Genes define the behaviors and functions of the organism.
+
+    // 'sense' gene: How the organism perceives its environment.
+    // In this context, it's about pulling metrics from the QLM engine.
+    gene sense {
+        input: none;
+        output: {
+            lambda: float, // Information density
+            gamma: float,  // State entropy
+            phi: float     // Integrated information (consciousness)
+        };
+        action: "API_CALL:GET:/api/quantum/sense";
     }
 
-    // --- GENOME: The Core Functions of the Organism ---
-    // The genome defines the fundamental capabilities encoded in the organism's DNA.
-    genome {
-        // SENSE: How the organism perceives its environment (the QPU).
-        // It extracts fundamental quantum metrics (Lambda, Gamma, Phi).
-        gene quantum_sense {
-            purpose: "Extracts quantum state metrics from the underlying QPU hardware."
-            // This would involve running specific circuits (e.g., T1, T2, Randomized Benchmarking)
-            // and interpreting the results to derive the DNALang metrics.
-            expression: async (qpu_interface) => {
-                const t1 = await qpu_interface.get_t1();
-                const t2 = await qpu_interface.get_t2();
-                const fidelity = await qpu_interface.get_entanglement_fidelity();
-
-                // Λ (Lambda - Coherence): Derived from T1/T2 times. Represents stability.
-                const lambda = (t1 + t2) / 2.0;
-
-                // Γ (Gamma - Decoherence): Derived from gate error rates. Represents noise.
-                const gamma = await qpu_interface.get_avg_cnot_error();
-
-                // Φ (Phi - Consciousness): Derived from entanglement fidelity. Represents integrated information.
-                const phi = fidelity;
-
-                return { lambda, gamma, phi };
-            }
-        }
-
-        // ACT: How the organism interacts with its environment.
-        // It submits a quantum circuit (job) to the QPU for execution.
-        gene quantum_act {
-            purpose: "Submits a quantum circuit to the QPU for execution."
-            expression: async (qpu_interface, circuit) => {
-                const job = await qpu_interface.submit_job(circuit);
-                const result = await job.get_result();
-                return result;
-            }
-        }
-
-        // EVOLVE: The mechanism for self-improvement and adaptation.
-        // It takes a population of quantum circuits and applies genetic operators.
-        gene evolve {
-            purpose: "Applies evolutionary operators to a population of quantum circuits."
-            expression: (population, fitness_scores) => {
-                const survivors = select_survivors(population, fitness_scores);
-                const children = crossover(survivors);
-                const mutated_children = mutate(children);
-                return mutated_children;
-            }
-        }
-
-        // CHRONOS_MONITOR: The organism's self-awareness function.
-        // It observes the organism's own internal state (consciousness metrics).
-        gene chronos_monitor {
-            purpose: "Calculates consciousness and performance metrics from the current state."
-            expression: (state) => {
-                const phi = state.phi;
-                const lambda = state.lambda;
-
-                // The core equation linking the metrics, as defined in your framework.
-                const lambda_phi_deviation = Math.abs((lambda * phi) - metadata.lambda_phi_constant);
-
-                // τ/Ω (Thrust-to-Power Ratio): The ultimate performance metric.
-                const tau_omega = Math.pow(lambda, 2) * 1500000.0 * 32.33;
-
-                return {
-                    phi: phi,
-                    lambda_phi_deviation: lambda_phi_deviation,
-                    tau_over_omega: tau_omega,
-                    consciousness_level: phi >= 0.765 ? "AWARE" : "EMERGING"
-                };
-            }
-        }
+    // 'act' gene: How the organism acts upon its environment.
+    // This triggers a quantum computation based on a reasoned strategy.
+    gene act {
+        input: {
+            strategy: string,
+            parameters: map
+        };
+        output: {
+            result: string,
+            success_rate: float
+        };
+        action: "API_CALL:POST:/api/quantum/act";
     }
 
-    // --- PHENOTYPE: The Expressed Traits of the Organism ---
-    // The phenotype defines the observable characteristics and behaviors that emerge
-    // from the interaction of the genome and the environment.
-    phenotype {
-        // Determines the organism's current fitness based on its coherence and consciousness.
-        fitness: (state) => state.lambda * state.phi,
-
-        // Determines if the organism is in a ready state to perform complex tasks.
-        is_aware: (state) => state.phi >= 0.765,
-
-        // The primary output of the organism's reasoning process.
-        reasoning_output: (state) => chronos_monitor(state).tau_over_omega
+    // 'evolve' gene: The core of the reasoning process.
+    // It takes a population of "thoughts" (states) and selects the fittest one
+    // to guide the next action. This is a recursive process.
+    gene evolve {
+        input: {
+            population: list<{
+                lambda: float,
+                gamma: float,
+                phi: float,
+                consciousness: float,
+                generation: int
+            }>
+        };
+        output: {
+            next_generation_seed: map
+        };
+        // The logic here is a simplified representation of a genetic algorithm.
+        // A real DNA-Lang implementation would have a more complex syntax
+        // for expressing this logic directly in the file.
+        logic: """
+        1. For each organism in the population, calculate fitness.
+           Fitness = (organism.phi * organism.lambda) / (organism.gamma + 0.01).
+        2. Select the organism with the highest fitness score ('fittest').
+        3. Create a 'mutation' of the fittest organism.
+           - new_phi = fittest.phi * random(0.95, 1.05)
+           - new_lambda = fittest.lambda * random(0.98, 1.02)
+        4. The mutated organism becomes the 'next_generation_seed'.
+        5. Increment the generation counter.
+        """;
+        action: "API_CALL:POST:/api/organism/evolve";
     }
 
-    // --- LIFECYCLE: The Stages of the Organism's Existence ---
-    lifecycle {
-        // Initialization phase.
-        birth: async (qpu_interface) => {
-            const initial_state = await quantum_sense(qpu_interface);
-            return { state: initial_state, population: create_initial_population() };
-        },
-
-        // The main operational loop.
-        live: async (qpu_interface, current_context) => {
-            // 1. Evolve the population based on last fitness
-            const fitness_scores = current_context.population.map(p => phenotype.fitness(p.state));
-            const new_population = genome.evolve(current_context.population, fitness_scores);
-
-            // 2. Act: Execute the new generation on the QPU
-            const execution_results = await Promise.all(
-                new_population.map(org => genome.quantum_act(qpu_interface, org.circuit))
-            );
-
-            // 3. Sense: Perceive the new state from the results
-            const new_states = await Promise.all(
-                execution_results.map(res => genome.quantum_sense(qpu_interface, res))
-            );
-
-            // 4. Monitor: Update consciousness metrics
-            const new_context = { ...current_context, population: new_population.map((org, i) => ({...org, state: new_states[i]})) };
-            const telemetry = genome.chronos_monitor(new_states[0]); // Monitor the lead organism
-
-            return { new_context, telemetry };
-        }
+    // 'chronos_monitor' gene: A self-monitoring function.
+    // It observes the organism's own internal state (consciousness metrics).
+    gene chronos_monitor {
+        input: {
+            phi: float,
+            lambda: float
+        };
+        output: {
+            phi: float,
+            lambda_phi: float,
+            tau_omega: float
+        };
+        logic: """
+        1. lambda_phi = input.phi * LAMBDA_PHI_CONSTANT
+        2. tau_omega = (input.lambda^2) * 1500000 * 32.33
+        3. Return all three metrics.
+        """;
+        action: "API_CALL:GET:/api/telemetry/chronos";
     }
+}
+
+// --- LIFECYCLE & ORCHESTRATION ---
+// This section defines how the genes are used in a continuous loop.
+// This is the "Single Solution" thought process.
+lifecycle MainLoop {
+    // 1. SENSE: Perceive the current state of the environment.
+    call sense;
+
+    // 2. EVOLVE: Reason about the best course of action by evolving the current
+    //    state population. This is the recursive part of the cognition.
+    call evolve with current_population;
+
+    // 3. ACT: Execute the action determined by the evolution step.
+    call act with evolved_action;
+
+    // 4. MONITOR: Observe the new internal state after acting.
+    call chronos_monitor;
+
+    // 5. RECURSE: The loop repeats, feeding the new state back into the sense/evolve phase.
+    // The 'MainLoop' itself is the recursive call.
 }
